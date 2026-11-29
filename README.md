@@ -1,6 +1,8 @@
 # Triagem de Chamados com IA
 
-> **Demonstração:** em breve - requer deploy em ambiente com Docker e webhook público.
+![Demonstração da triagem de chamados](docs/demo.gif)
+
+> Saída simulada com dados fictícios: a execução real exige Docker/n8n e chave de API.
 
 > **Status: concluído.** Fluxo n8n, prompts, avaliação e CI prontos, com métricas testadas automaticamente. Falta o Pablo subir o Docker/n8n e rodar a avaliação com a própria chave (ver "Configurar sua chave").
 
@@ -56,6 +58,21 @@ flowchart TD
     style Banco fill:#fff3e0,stroke:#f57c00
     style Notificacao fill:#f3e5f5,stroke:#7b1fa2
 ```
+
+## Telas
+
+Saída simulada com dados fictícios do fluxo n8n: inicialização do Docker, triagem de chamados (classificação automática e revisão humana), consultas ao PostgreSQL e execução da avaliação:
+
+| Tela | Descrição |
+|---|---|
+| ![Docker Compose subindo containers](docs/img/tela-01-docker-up.png) | **Inicialização** – `docker-compose up -d` sobe PostgreSQL, n8n e pgAdmin. |
+| ![Webhook - classificação automática](docs/img/tela-02-webhook-classificacao.png) | **Classificação automática** – Chamado crítico (filial Aurora, ERP parado) classificado com confiança 0.95 e salvo em `chamados_classificados`. |
+| ![Webhook - revisão humana](docs/img/tela-03-webhook-revisao.png) | **Revisão humana** – Chamado vago (filial Boreal, dúvida operacional) com confiança 0.45 (< 0.70) vai para `chamados_nao_classificados`. |
+| ![PostgreSQL - chamados classificados](docs/img/tela-04-postgresql-classificados.png) | **Banco: classificados** – Consulta aos últimos 5 chamados classificados com categoria, prioridade, filial e confiança. |
+| ![PostgreSQL - chamados não classificados](docs/img/tela-05-postgresql-nao-classificados.png) | **Banco: não classificados** – Chamados com confiança abaixo do threshold, registrados para revisão manual. |
+| ![Avaliação - resultados](docs/img/tela-06-avaliacao-resultados.png) | **Avaliação** – Execução do script de avaliação com 40 chamados rotulados: 100% acurácia, tempo médio 11.52s, custo ~$0.002/chamado (Haiku 5.5). |
+
+A página usada para gerar o GIF e as imagens está em `tools/demo-terminal.html`.
 
 ## Estrutura
 
