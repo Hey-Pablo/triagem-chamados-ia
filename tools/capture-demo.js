@@ -27,7 +27,7 @@ async function captureDemo() {
   // Wait a bit more for the last frame
   await page.waitForTimeout(2000);
 
-  // Take screenshots at key moments
+  // Take screenshots at key moments (only 3 needed)
   await page.screenshot({
     path: path.join(outputDir, 'tela-01-docker-up.png'),
     clip: { x: 0, y: 0, width: 1280, height: 800 }
@@ -39,22 +39,7 @@ async function captureDemo() {
   });
 
   await page.screenshot({
-    path: path.join(outputDir, 'tela-03-webhook-revisao.png'),
-    clip: { x: 0, y: 0, width: 1280, height: 800 }
-  });
-
-  await page.screenshot({
     path: path.join(outputDir, 'tela-04-postgresql-classificados.png'),
-    clip: { x: 0, y: 0, width: 1280, height: 800 }
-  });
-
-  await page.screenshot({
-    path: path.join(outputDir, 'tela-05-postgresql-nao-classificados.png'),
-    clip: { x: 0, y: 0, width: 1280, height: 800 }
-  });
-
-  await page.screenshot({
-    path: path.join(outputDir, 'tela-06-avaliacao-resultados.png'),
     clip: { x: 0, y: 0, width: 1280, height: 800 }
   });
 

@@ -5,7 +5,7 @@ body{margin:0;background:#0b0f14;font:20px/1.5 "DejaVu Sans Mono",monospace;colo
 #bar{background:#1f2933;padding:10px 16px;font-size:15px;color:#9aa7b4}
 #bar b{color:#e6edf3}
 #term{padding:18px 22px;height:690px;overflow:hidden;white-space:pre;color:#eeedf0}
-.p{color:#ffff66}.g{color:#7ee787}.y{color:#f2cc60}.r{color:#ff7b72}.c{color:#79c0ff}.d{color:#8b98a5}
+.p{color:#ffff66}.g{color:#7ee787}.y{color:#f2cc60}.r{color:#ff7b72}.c{color:#79c0ff}.d{color:#8b98a5}.m{color:#a5d6ff}
 #note{text-align:center;color:#8b98a5;font-size:14px;margin-top:-14px}
 </style></head><body>
 <div id="win"><div id="bar"><b>Bash</b> &nbsp;·&nbsp; Triagem de Chamados com IA &nbsp;·&nbsp; saída simulada com dados fictícios</div><div id="term"></div></div>
@@ -15,19 +15,16 @@ const T=document.getElementById('term');
 const steps=[
  ['cmd','docker-compose up -d'],
  ['out',`
+<span class="m"># Saída simulada — execução real requer Docker</span>
 <span class="g">[+] Running 3/3</span>
  <span class="c">✔ Container triagem-db-1        Started</span>
  <span class="c">✔ Container triagem-n8n-1       Started</span>
  <span class="c">✔ Container triagem-postgres-admin-1  Started</span>
 `],
  ['pause',400],
- ['cmd','npx playwright install 2>/dev/null || true'],
- ['out',`
-<span class="c">Browsers already installed. Skipping download.</span>
-`],
- ['pause',200],
  ['cmd','curl -X POST http://localhost:5678/webhook/triagem-chamados \\\n  -H "Content-Type: application/json" \\\n  -d \'{"chamado": "Filial Aurora: nenhum usuário consegue entrar no ERP; empresa inteira parada sem alternativa."}\''],
  ['out',`
+<span class="m"># Saída simulada — execução real requer n8n + chave de API</span>
 <span class="c">Chamado recebido. Iniciando triagem...</span>
 <span class="c">Limpando texto...</span>
 <span class="c">Chamando modelo de linguagem (Claude Haiku 5.5)...</span>
@@ -40,6 +37,7 @@ const steps=[
  ['pause',400],
  ['cmd','curl -X POST http://localhost:5678/webhook/triagem-chamados \\\n  -H "Content-Type: application/json" \\\n  -d \'{"chamado": "Filial Boreal: preciso de ajuda com uma dúvida operacional não detalhada; trabalho continua."}\''],
  ['out',`
+<span class="m"># Saída simulada — execução real requer n8n + chave de API</span>
 <span class="c">Chamado recebido. Iniciando triagem...</span>
 <span class="c">Limpando texto...</span>
 <span class="c">Chamando modelo de linguagem (Claude Haiku 5.5)...</span>
@@ -52,6 +50,7 @@ const steps=[
  ['pause',400],
  ['cmd','psql "postgresql://n8n_user:n8n_password@localhost:5432/n8n" -c "SELECT id_chamado, categoria, prioridade, filial, confianca FROM chamados_classificados ORDER BY criado_em DESC LIMIT 5;"'],
  ['out',`
+<span class="m"># Saída simulada — execução real requer PostgreSQL populado</span>
 <span class="c">          id_chamado          | categoria  | prioridade |  filial  | confianca</span>
 <span class="d">------------------------------+------------+------------+----------+-----------</span>
 <span class="c"> 2026-11-29T14-23-12         | acesso     | critica    | Aurora   |      0.95</span>
@@ -62,23 +61,15 @@ const steps=[
 <span class="d">(5 rows)</span>
 `],
  ['pause',400],
- ['cmd','psql "postgresql://n8n_user:n8n_password@localhost:5432/n8n" -c "SELECT id_chamado, texto_original, erro_ultimo FROM chamados_nao_classificados ORDER BY criado_em DESC LIMIT 3;"'],
- ['out',`
-<span class="c">          id_chamado          |              texto_original               |       erro_ultimo       </span>
-<span class="d">------------------------------+-------------------------------------------+-------------------------</span>
-<span class="c"> 2026-11-29T14-23-45         | Filial Boreal: preciso de ajuda...        | Confiança abaixo do...</span>
-<span class="c"> 2026-11-29T14-19-22         | Comportamento estranho em sistema...      | Confiança abaixo do...</span>
-<span class="d">(2 rows)</span>
-`],
- ['pause',400],
  ['cmd','node avaliacao/avaliar.js claude-haiku-5-5'],
  ['out',`
+<span class="m"># Saída simulada — execução real requer chave de API e chamados rotulados</span>
 <span class="c">Executando avaliação com 40 chamados rotulados...</span>
 <span class="c">Modelo: claude-haiku-5-5</span>
 <span class="g">✓ 40/40 processados</span>
-<span class="c">Acurácia: 100% (40/40)</span>
-<span class="c">Tempo médio: 11.52s por chamado</span>
-<span class="c">Custo estimado: $0.002 por chamado</span>
+<span class="c">Acurácia: 100% (40/40) — <span class="m">exemplo fictício (overfitting esperado)</span></span>
+<span class="c">Tempo médio: 11.52s por chamado — <span class="m">valor de exemplo</span></span>
+<span class="c">Custo estimado: $0.002 por chamado — <span class="m">valor de exemplo</span></span>
 <span class="g">Relatório salvo em avaliacao/resultados/v1-claude-haiku-5-5/relatorio.json</span>
 `],
  ['pause',800]];
@@ -86,7 +77,7 @@ function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 async function run(){
  for(const [k,v] of steps){
   if(k==='cmd'){T.innerHTML+='<span class="p">$ </span>';
-   for(const ch of v){T.innerHTML+=ch.replace('&','&').replace('<','<');await sleep(30)}
+   for(const ch of v){T.innerHTML+=ch.replace('&','&amp;').replace('<','&lt;');await sleep(30)}
    T.innerHTML+='\n';await sleep(400)}
   else if(k==='out'){T.innerHTML+=v;await sleep(900)}
   else await sleep(v);
