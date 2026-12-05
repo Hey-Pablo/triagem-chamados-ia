@@ -1,6 +1,8 @@
 # Triagem de Chamados com IA
 
-> **Demonstração:** em breve - requer deploy em ambiente com Docker e webhook público.
+![Demonstração da triagem de chamados](docs/demo.gif)
+
+> **Demonstração:** saída simulada com dados fictícios — a execução real exige Docker/n8n e chave de API.
 
 > **Status: concluído.** Fluxo n8n, prompts, avaliação e CI prontos, com métricas testadas automaticamente. Falta o Pablo subir o Docker/n8n e rodar a avaliação com a própria chave (ver "Configurar sua chave").
 
@@ -56,6 +58,18 @@ flowchart TD
     style Banco fill:#fff3e0,stroke:#f57c00
     style Notificacao fill:#f3e5f5,stroke:#7b1fa2
 ```
+
+## Telas
+
+Saída simulada com dados fictícios do fluxo n8n (a execução real exige Docker/n8n e chave de API):
+
+| Tela | Descrição |
+|---|---|
+| ![Docker Compose subindo containers](docs/img/tela-01-docker-up.png) | **Inicialização** – `docker-compose up -d` sobe PostgreSQL, n8n e pgAdmin (saída simulada). |
+| ![Webhook - classificação e revisão](docs/img/tela-02-webhook-classificacao.png) | **Triagem** – Classificação automática (confiança ≥ 0.70) e registro para revisão humana (confiança < 0.70). |
+| ![PostgreSQL - chamados classificados](docs/img/tela-04-postgresql-classificados.png) | **Banco: classificados** – Consulta aos últimos 5 chamados classificados com categoria, prioridade, filial e confiança. |
+
+A página usada para gerar o GIF e as imagens está em `tools/demo-terminal.html`.
 
 ## Estrutura
 
